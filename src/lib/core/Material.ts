@@ -12,10 +12,12 @@ class Material {
 
   constructor(gltfModel? : gltfModel, color?: Vec3) {
     if (gltfModel) {
-      let texCoord = gltfModel.meshes[0].texCoord!.data;
-      this.texCoord = texCoord;
-      this.image = gltfModel.materials[0].image;
-      this.emissiveImage = gltfModel.materials[0].emissiveImage;
+      const texCoord = gltfModel.meshes[0].texCoord?.data;
+      if (texCoord) {
+        this.texCoord = texCoord;
+      }
+      this.image = gltfModel.materials[0]?.image || null;
+      this.emissiveImage = gltfModel.materials[0]?.emissiveImage || null;
     }
     if (color) {
       this.color = color;
@@ -26,7 +28,7 @@ class Material {
     return this._texCoord;
   }
 
-  set texCoord(texCoord: Float32Array | Int16Array) {
+  set texCoord(texCoord: ArrayLike<number>) {
     for (let i=0;i<texCoord.length;++i) {
       this._texCoord.push(texCoord[i]);
     }

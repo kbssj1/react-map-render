@@ -32,7 +32,7 @@ class Mesh extends Base3DClass {
       this._positions.push(position);
     }
 
-    public set positions(positions: Float32Array | Int16Array) {
+    public set positions(positions: ArrayLike<number>) {
       for (let i=0;i<positions.length;i+=3) {
         this._positions.push(new Vec3([positions[i], positions[i+1], positions[i+2]]));
       }
@@ -46,7 +46,7 @@ class Mesh extends Base3DClass {
       return this._indices;
     }
 
-    public set indices(indices: Float32Array | Int16Array) {
+    public set indices(indices: ArrayLike<number>) {
       for (let i=0;i<indices.length;++i) {
         this._indices.push(indices[i]);
       }
@@ -56,7 +56,7 @@ class Mesh extends Base3DClass {
       return this._normal;
     }
 
-    public set normal(normal: Float32Array | Int16Array) {
+    public set normal(normal: ArrayLike<number>) {
       for (let i=0;i<normal.length;i+=3) {
         this._normal.push(new Vec3([normal[i], normal[i+1], normal[i+2]]));
       }
