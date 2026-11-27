@@ -30,6 +30,10 @@ function ReactMapWebglRender(props: PropsType) {
       building.localRotation = new Vec3([0, 0, 0]);
       building.scale = new Vec3([1.5, 1.5, 1.5]);
 
+      const ground = new Object(new Mesh("plane"), new Material(undefined, new Vec3([0.65, 0.65, 0.65])));
+      // The building base sits at y = 0. Scale the 10 × 10 plane to 3 × 3.
+      ground.scale = new Vec3([0.3, 1, 0.3]);
+      scene.add(ground);
       scene.add(building);
 
       function reqeust() {
