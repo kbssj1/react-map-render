@@ -4,15 +4,19 @@ import BaseCamera from "./BaseCamera";
 
 class OrbitCamera extends BaseCamera {
   public cameraDistance: number = 10;
-  private target: Vec3 = new Vec3([0, 0, 0]);
+  public target: Vec3;
+
+  constructor(target = new Vec3(), name = "camera") {
+    super(new Vec3(), name);
+    this.target = new Vec3(target.xyz);
+  }
 
   public onMove(_position: Vec3): void {
     // Reserved for panning support.
   }
 
   public onZoom(delta: number): void {
-    this.cameraDistance += delta;
-    if (this.cameraDistance < 0.0) this.cameraDistance = 0.0;
+    this.cameraDistance = Math.max(0.1, this.cameraDistance + delta);
   }
 
   public onRotate(deltaX: number, deltaY: number): void {
@@ -23,14 +27,16 @@ class OrbitCamera extends BaseCamera {
   public getViewMatrix(): Mat4 {
     this.pitch = Math.max(-Math.PI / 2 + 0.1, Math.min(Math.PI / 2 - 0.1, this.pitch));
 
+    const target = this.target;
     const radius = this.cameraDistance;
     const eye = new Vec3([
-      this.localPosition.x + radius * Math.cos(this.pitch) * Math.sin(this.yaw),
-      this.localPosition.y + radius * Math.sin(this.pitch),
-      this.localPosition.z + radius * Math.cos(this.pitch) * Math.cos(this.yaw),
+      target.x + radius * Math.cos(this.pitch) * Math.sin(this.yaw),
+      target.y + radius * Math.sin(this.pitch),
+      target.z + radius * Math.cos(this.pitch) * Math.cos(this.yaw),
     ]);
 
-    return Mat4.lookAt(eye, this.target, new Vec3([0, 1, 0]));
+    this.localPosition = eye;
+    return Mat4.lookAt(eye, target, Vec3.up);
   }
 }
 

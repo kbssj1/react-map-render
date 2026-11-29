@@ -7,7 +7,7 @@ import { degToRad } from "../math/angle";
 import { Vec3 } from "../math/vec3";
 import Object from "../object";
 import Scene from "../scene";
-import { BaseCamera, OrbitCamera } from "../camera/index";
+import { BaseCamera } from "../camera/index";
 import Inputs from "../inputs";
 import DirectionalLighting from "../directionalLighting";
 import Environment from "../environment";
@@ -46,13 +46,13 @@ class WebGLRenderer {
   private environment:Environment;
   private buffersAndAttributes:BuffersAndAttributes;
 
-  public constructor(canvas: HTMLCanvasElement, scene:Scene) {
+  public constructor(canvas: HTMLCanvasElement, scene:Scene, camera: BaseCamera) {
     this.gl = canvas.getContext("webgl2")!;
     let gl = this.gl;
     this.canvas = canvas;
     //
     this.toDrawObjects = [];
-    this.camera = new OrbitCamera(new Vec3([0, 10, 0]), "camera");
+    this.camera = camera;
     this.inputs = new Inputs(this.canvas);
     this.buffersAndAttributes = new BuffersAndAttributes();
     this.createInputs();
