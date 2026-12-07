@@ -7,7 +7,7 @@ import Object from "../object";
 import Scene from "../scene";
 
 export async function createBuildingScene() {
-  const model = await new GltfLoader().loadModel("/gltf/city-commercial/low-detail-building-a.glb");
+  const model = await new GltfLoader().loadModel("/gltf/new-building/GLB%20format/building-a.glb");
   const scene = new Scene();
   const building = new Object(new Mesh("gltf", model), new Material(model, new Vec3([0.8, 0.8, 0.8])));
   building.scale = new Vec3([1.5, 1.5, 1.5]);
@@ -19,6 +19,7 @@ export async function createBuildingScene() {
   scene.add(building);
 
   const camera = new OrbitCamera(building.getWorldBoundsCenter());
+  camera.cameraDistance = 5.5;
   camera.pitch = Math.PI / 6;
 
   return { scene, camera };

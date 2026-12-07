@@ -7,7 +7,7 @@ class Scene {
     private objects: Base3DClass[] = []; 
 
     constructor() {
-        this.add(new DirectionalLighting(new Vec3([0.2, 1, 0.2]), new Vec3([0.5, 0.7, -1.0])));
+        this.add(new DirectionalLighting(new Vec3([1, 1, 1]), new Vec3([0.6, 0.8, 0.5])));
     }
 
     public add(obj : Base3DClass) {
