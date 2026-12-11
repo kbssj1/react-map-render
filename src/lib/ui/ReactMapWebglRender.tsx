@@ -14,26 +14,22 @@ function ReactMapWebglRender({ width, height }: PropsType) {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    let animationFrameId = 0;
     let cancelled = false;
+    let renderer: WebGLRenderer | undefined;
 
     async function run(canvas: HTMLCanvasElement) {
       const { scene, camera } = await createBuildingScene();
       if (cancelled) return;
 
-      const renderer = new WebGLRenderer(canvas, scene, camera);
-      function renderFrame() {
-        renderer.draw();
-        animationFrameId = requestAnimationFrame(renderFrame);
-      }
-      renderFrame();
+      renderer = new WebGLRenderer(canvas, scene, camera);
+      renderer.start();
     }
 
     run(canvas);
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(animationFrameId);
+      renderer?.dispose();
     };
   }, []);
 

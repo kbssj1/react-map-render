@@ -12,6 +12,7 @@ import Inputs from "../inputs";
 import DirectionalLighting from "../directionalLighting";
 import Environment from "../environment";
 import BuffersAndAttributes from "./BuffersAndAttributes";
+import RainPass from "./rainPass";
 
 type Nullable<T> = T | null;
 export interface BufferInfo {
@@ -45,6 +46,9 @@ class WebGLRenderer {
   private inputs:Inputs;
   private environment:Environment;
   private buffersAndAttributes:BuffersAndAttributes;
+  private readonly rainPass: RainPass;
+  private animationFrameId: number | null = null;
+  private disposed = false;
 
   public constructor(canvas: HTMLCanvasElement, scene:Scene, camera: BaseCamera) {
     this.gl = canvas.getContext("webgl2")!;
@@ -72,6 +76,7 @@ class WebGLRenderer {
       }
     }
     this.environment = new Environment(directionalLighting);
+    this.rainPass = new RainPass(gl);
   }
 
   /**
@@ -137,17 +142,33 @@ class WebGLRenderer {
     gl.uniform1i(u_image0Location2, 1);
   }
 
-  public draw() {
+  public start(): void {
+    if (this.disposed || this.animationFrameId !== null) return;
+
+    let previousTime: number | undefined;
+    const renderFrame = (time: number) => {
+      if (this.disposed) return;
+
+      // Keep the simulation from jumping after a background-tab pause.
+      const deltaSeconds = Math.min((time - (previousTime ?? time)) / 1000, 0.05);
+      previousTime = time;
+      this.draw(deltaSeconds);
+      this.animationFrameId = requestAnimationFrame(renderFrame);
+    };
+
+    this.animationFrameId = requestAnimationFrame(renderFrame);
+  }
+
+  private draw(deltaSeconds: number): void {
     const gl = this.gl;
     const objs = this.toDrawObjects;
 
+    this.resizeCanvasToDisplaySize(gl.canvas, 1);
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.CULL_FACE);
     gl.enable(gl.DEPTH_TEST);
-
-    this.resizeCanvasToDisplaySize(gl.canvas, 1);
 
     // view Matrix
     let viewMatrix = this.camera.getViewMatrix();
@@ -188,6 +209,17 @@ class WebGLRenderer {
         gl.drawArrays(primitiveType, offset, count);
       }
     }
+    this.rainPass.draw(deltaSeconds, viewProjectionMatrix);
+  }
+
+  public dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+    this.rainPass.dispose();
   }
 }   
 
