@@ -8,6 +8,7 @@ class Mesh extends Base3DClass {
     private _normal: Vec3[] = [];
     private _indices: number[] = [];
 
+    constructor();
     constructor(type: string, gltfModel: gltfModel);
     constructor(type: string);
 
@@ -23,7 +24,7 @@ class Mesh extends Base3DClass {
         this.setBoxMesh(1,1,1);
       } else if (type == "plane") {
         this.setPlaneMesh(10, 10);
-      } else {
+      } else if (type !== undefined) {
         console.error("Mesh Constructor Type Error");
       }
     }

@@ -5,6 +5,10 @@ import { Vec3 } from "../math/vec3";
 import Mesh from "../mesh";
 import Object from "../object";
 import Scene from "../scene";
+import { extractRoofFloor } from "./extractRoofFloor";
+
+// Local height of the flat deck inside building-a.glb's parapet.
+const ROOF_FLOOR_HEIGHT = 1.2;
 
 export async function createBuildingScene() {
   const model = await new GltfLoader().loadModel("/gltf/new-building/GLB%20format/building-a.glb");
@@ -18,9 +22,11 @@ export async function createBuildingScene() {
   scene.add(ground);
   scene.add(building);
 
+  const roofFloor = extractRoofFloor(building.mesh, ROOF_FLOOR_HEIGHT);
+
   const camera = new OrbitCamera(building.getWorldBoundsCenter());
   camera.cameraDistance = 5.5;
   camera.pitch = Math.PI / 6;
 
-  return { scene, camera };
+  return { scene, camera, roofFloor };
 }

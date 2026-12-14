@@ -192,8 +192,8 @@ class WebGLRenderer {
         // modelMatrix.rotate(degToRad(-90), objs[i].object.localRotation);
         objs[i].object.dirtyFlag = false;
       }
-      // mvp
-      let mvp = viewProjectionMatrix.multiply(drawObj.modelMatrix);
+      // multiply mutates its receiver; keep the shared camera matrix intact.
+      const mvp = new Mat4(viewProjectionMatrix.array()).multiply(drawObj.modelMatrix);
 
       //
       this.setUniforms(objs[i], drawObj.modelMatrix, mvp);
