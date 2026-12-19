@@ -4,8 +4,8 @@ import { Inter } from "next/font/google";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ReactMapRender",
-  description: "ReactMapRender",
+  title: "FlowTwin",
+  description: "FlowTwin",
 };
 
 export default function RootLayout({
